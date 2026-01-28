@@ -1,0 +1,86 @@
+<script src='Game3DSjs.js'></script>
+<script>
+window.onload=function(){
+    alert('-=Jatpack Doodle=-\nControls:\nA: Fly\nCollect coins, avoid spikes.');
+    document.getElementById('spacer').style.height = $3DS.pageHeight*2+'px';
+    if(!lockIvl){
+        var lockIvl = $3DS.lockScreenSimple();
+    }
+    var disp = $3DS.createText('',150,$3DS.pageHeight+150,299);
+    var floor = $3DS.createSprite('assets/floor1.png',0,$3DS.pageHeight-80,$3DS.pageWidth,80);
+    var player = $3DS.createSprite('assets/playerFall.png',10,$3DS.pageHeight/2);
+    var coins = [],
+        spikes = [],
+        gold = 0,
+        cycle = 0;
+
+    var ivl = setInterval(function(){
+        disp.update(gold+'g');
+
+        if(floor.src.indexOf('floor1.png')>0){
+            floor.src='assets/floor2.png';
+        } else {
+            floor.src='assets/floor1.png';
+        }
+        if(!player.collidesWith(floor)){
+            player.move(0,20);
+            player.src='assets/playerFall.png';
+        } else {
+            player.src='assets/playerFly.png';
+        }
+
+        if($3DS.keyState.A && player.yPos>0){
+            player.move(0,-50);
+            player.src='assets/playerFly.png';
+        }
+
+        cycle = (cycle+1)%10;
+        if(!cycle){
+            if(!$3DS.randInt(0,Math.floor(gold/20))){
+                var coin = $3DS.createSprite('assets/coin.png',$3DS.pageWidth-10,$3DS.randInt(0,$3DS.pageHeight)-80);
+                coins.push(coin);
+            } else {
+                var spike = $3DS.createSprite('assets/spike.png',$3DS.pageWidth-10,$3DS.randInt(0,$3DS.pageHeight)-80);
+                spikes.push(spike);
+            }
+        }
+
+        for(i in coins){
+            coins[i].move(-10,0);
+            if(coins[i].collidesWith(player)){
+                gold++;
+            }
+            if(coins[i].xPos<0 || coins[i].collidesWith(player)){
+                $3DS.remove(coins[i]);
+                coins.splice(i,1);
+            }
+        }
+
+        for(i in spikes){
+            spikes[i].move(-10,0);
+            if(spikes[i].collidesWith(player)){
+                clearInterval(ivl);
+                var HighScore = $3DS.getCookie('Jetpack_HighScrore') || 0;
+                if(gold > HighScore){
+                    HighScore = gold;
+                    $3DS.setCookie('Jetpack_HighScore',gold);
+                }
+                if(confirm('-=Game Over=-\nYou collected '+gold+'g.\n'+HighScore+'g is the highest ever collected.\nPlay again?')){
+                    while(document.querySelector('img')){
+                        $3DS.remove(document.querySelector('img'));
+                    }
+                    $3DS.remove(disp);
+                    setTimeout(function(){window.onload();},0);
+                }
+                return;
+            }
+            if(spikes[i].xPos<0){
+                $3DS.remove(spikes[i]);
+                spikes.splice(i,1);
+            }
+        }
+
+    },0);
+}
+</script>
+<div id='spacer'></div>

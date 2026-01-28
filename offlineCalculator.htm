@@ -1,0 +1,11 @@
+<script src='Game3DSjs.js'></script>
+<script>
+window.onload = function(){
+    var code = '<title>Simple Calculator - Offline</title>'+
+               '<center><H1>Simple Calculator</H1><br>'+
+               '<input type="text" id="clc"><input type="button" '+
+               'value="=" onclick="document.getElementById(\'clc\').value='+
+               'eval(document.getElementById(\'clc\').value)">';
+    $3DS.loadOffline(code);
+}
+</script>

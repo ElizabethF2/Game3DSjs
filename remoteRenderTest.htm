@@ -1,0 +1,30 @@
+<head>
+<script src = "Game3DSjs.js"></script>
+<script>
+function test(){
+    var disp = $3DS.createText();
+    $3DS.connectRenderServer('http://example.com/renderer.php').then(function(){
+        var testScene = $3DS.createScene();
+        var plane = $3DS.createModel(testScene,'plane');
+        var testScreen = $3DS.createRemoteScreen(0,0);
+        $3DS.setRemoteRenderInterval(testScene, testScreen);
+
+        setInterval(function(){
+            disp.update($3DS.renderFPS);
+            if($3DS.keyState.up){ plane.move(0,-10,0); }
+            if($3DS.keyState.down){ plane.move(0,10,0); }
+            if($3DS.keyState.left){ plane.move(-10,0,0); }
+            if($3DS.keyState.right){ plane.move(10,0,0); }
+        }, 250);
+
+        //$3DS.lockScreen();
+
+    });
+}
+
+</script>
+</head>
+
+<body onLoad="test()" bgColor="lightgrey">
+<div id='disp'></div>
+

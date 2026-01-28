@@ -1,0 +1,73 @@
+<head>
+<script src = "Game3DSjs.js"></script>
+<script>
+function remoteTest(){
+    $3DS.connectRenderServer('renderer.php').then(function(){
+        var testScene = $3DS.createScene();
+        var plane = $3DS.createModel(testScene,'plane');
+        var testScreen = $3DS.createRemoteScreen(0,0);
+        $3DS.setRemoteRenderInterval(testScene, testScreen);
+        /*
+        $3DS.bind($3DS.key.up,function(){ plane.move(0,-10,0); });
+        $3DS.bind($3DS.key.down,function(){ plane.move(0,10,0); });
+        $3DS.bind($3DS.key.left,function(){ plane.move(-10,0,0); });
+        $3DS.bind($3DS.key.right,function(){ plane.move(10,0,0); });
+        */
+
+        setInterval(function(){
+            if($3DS.keyState.up){ plane.move(0,-10,0); }
+            if($3DS.keyState.down){ plane.move(0,10,0); }
+            if($3DS.keyState.left){ plane.move(-10,0,0); }
+            if($3DS.keyState.right){ plane.move(10,0,0); }
+        }, 10);
+
+        $3DS.lockScreen();
+
+    });
+}
+
+function test(){
+    $3DS.defineModel('plane',[0,0,0,50,-1,50],[0,0,0,0,0,50,50,0,0,'#00FF00',50,0,50,'#FF0000']);
+    $3DS.defineModel('protoCube',[0,0,0,50,-50,50],[0,0,0,0,0,50,50,0,0,'#00FF00',50,0,50,'#FF0000',50,-50,50,'#0000FF',0,0,50,'#FFFF00',
+                                               0,-50,50,'#800080',0,0,0,'#FF6600',0,-50,0,'#00FFC1',50,0,0,'#0D6E8C',50,-50,0,'#16ACDA',
+                                               50,-50,50,'#F41E98',0,-50,0,'#FFFFFF',0,-50,50,'#000000']);
+    $3DS.defineModel('bulletGood',[5],[-5,0,0,5,0,0,0,-5,0,'#0099CC']);
+    $3DS.defineModel('bulletBad',[5],[-5,0,0,5,0,0,0,5,0,'#FF0000']);
+
+    document.getElementById('disp').style.position = 'absolute';
+    document.getElementById('disp').style.left = '200px';
+
+    //$3DS.lockScreen();
+    //$3DS.lockScreenSimple();
+
+    window.testScene = $3DS.createScene();
+    testScene.setFOV(180);
+    var plane = $3DS.createModel(testScene,'plane');
+    var cube = $3DS.createModel(testScene,'protoCube');
+    plane.move(-30,60,0);
+    plane.resize(2);
+    cube.move(30,60,0);
+    var testScreen = $3DS.createScreen(0,0);
+    $3DS.setRenderInterval(testScene,testScreen);
+    //$3DS.setWireframeRenderInterval(testScene,testScreen,1);
+
+    setInterval(function(){
+        if($3DS.keyState.up && !$3DS.keyState.A){ cube.move(0,0,10); }
+        if($3DS.keyState.down && !$3DS.keyState.A){ cube.move(0,0,-10); }
+        if($3DS.keyState.up && $3DS.keyState.A){ cube.move(0,-10,0); }
+        if($3DS.keyState.down && $3DS.keyState.A){ cube.move(0,10,0); }
+        if($3DS.keyState.left && !$3DS.keyState.A){ cube.move(-10,0,0); }
+        if($3DS.keyState.right && !$3DS.keyState.A){ cube.move(10,0,0); }
+        if($3DS.keyState.left && $3DS.keyState.A){ cube.rotate(0,-1,0); }
+        if($3DS.keyState.right && $3DS.keyState.A){ cube.rotate(0,1,0); }
+        document.getElementById('disp').innerHTML = '<font size="72">'+plane.collidesWith(cube)+'</font>';
+    }, 50);
+
+}
+
+</script>
+</head>
+
+<body onLoad="test()" bgColor="lightgrey">
+<div id='disp'></div>
+
